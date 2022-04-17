@@ -32,10 +32,34 @@ To make the class actually targets an Internal class, you need to specify the cl
 class ResourceLocation {
 
 }
-
 ```
 
 The `@target` will mark that this document class should be pointed to an internal class, to prevent confusion, a full class name must be specified, for inner classes, `$` is used, as how `Class::getName` in Java will return the class name.
+
+If multiple documents of a same target are specified, the document creation will create all methods specified in the documents, but the document targeting will only accept the last method specified by the documents:
+
+```TypeScript
+/**
+ * @mod cucumber
+ */
+class RecipeHolder {
+    readonly cucumber: Document.CucumberRecipes;
+}
+
+/**
+* @mod integrateddynamics
+*/
+class RecipeHolder {
+    /**
+     * The builtin support for Integrated Dynamics is not complete in KubeJS.
+     * 
+     * If you need Basin or Mechanical Basin, please use event.custom() .
+     */
+    readonly integrateddynamics: Document.IntegratedDynamicsRecipes;
+}
+```
+
+The `Document.RecipeHolder` class will have both `integrateddynamics` and `cucumber` as property when both documents are loaded.
 
 ### 2.2 Method Documents
 
@@ -70,6 +94,80 @@ Different from method specification, field overrides occur when the specified fi
 
 You can add `static` modifier to mark this field to be a `static` field or add `readonly` modifier to mark this field to be a `readonly` (or `final` in Java). Note that this will not change how fields are targeted.
 
-### 3 Comments and special handlers
+## 3 Comments and special handlers
 
 You can attach comments to classes, methods or fields, and they will be retained when dump is generated. However, special comments (like `@target`) will be ignored when comment is generated. 
+
+### 3.1 `@mod`
+
+When specified with a mod id, the commented class will be loaded when and only when the mod id is present. This is only applicable to a Class Document.
+
+Example:
+```TypeScript
+/**
+ * @mod cucumber
+ */
+class RecipeHolder {
+    cucumber: Document.CucumberRecipes;
+}
+```
+
+Will make this `RecipeHolder` class document to only be loaded when the mod `cucumber` is present.
+
+### 3.2 `@hidden`
+
+When specified, the commented object will not be present when the dump is generated. This is applicable to Class, Method and Field Documents.
+
+Example:
+```TypeScript
+/**
+* @target dev.latvian.mods.kubejs.recipe.RecipeEventJS
+*/
+class RecipeEventJS {
+    /**
+     * @hidden
+     */
+    campfireCooking: dev.latvian.mods.kubejs.recipe.RecipeFunction;
+}
+```
+Will hide the field `campfireCooking` of the `RecipeEventJS` class.
+
+### 3.3 `@assign`
+
+When specified with a string or a type with full class name, all the commented type will be marked to be convertible from the given type. This is only applicable to Class Document.
+
+Example:
+```TypeScript
+/**
+ * @target net.minecraft.resources.ResourceLocation
+ * @assign string
+ */
+class ResourceLocation {
+
+}
+```
+
+Thus, all methods which uses `ResourceLocation` as param type will use `ResourceLocation_` instead, and the underscored type is an union type of original class, and `string`. For detailed examples please refer to `minecraft.d.ts`.
+
+### 3.4 `@modify`
+
+When specified with two strings (name and type, respectively) separated by spaces, the method param with the same name will have type modified to be the specified type. This is only applicable to Method Document.
+
+Example:
+```TypeScript
+/**
+ * @target java.util.Map
+ */
+class Map {
+    /**
+     * @modify key K
+     */
+    get(key: java.lang.Object): V;
+}
+```
+
+Will modify the key value from `Object` to `K`.
+
+### 3.5 `@rename`
+
+When specified with two strings (origName and curName, respectively) separated by spaces, the method param with the same name to `origName` will be renamed to `curName`. This is only applicable to Method Document.
