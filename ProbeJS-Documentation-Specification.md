@@ -171,3 +171,7 @@ Will modify the key value from `Object` to `K`.
 ### 3.5 `@rename`
 
 When specified with two strings (origName and curName, respectively) separated by spaces, the method param with the same name to `origName` will be renamed to `curName`. This is only applicable to Method Document.
+
+### 3.6 `@returns`
+
+When specified with a string or a type with full class name, the commented method's return
