@@ -174,4 +174,19 @@ When specified with two strings (origName and curName, respectively) separated b
 
 ### 3.6 `@returns`
 
-When specified with a string or a type with full class name, the commented method's return
+When specified with a string or a type with full class name, the commented method's return type will be changed to the specified string or type. This is only applicable to Method Document.
+
+Example:
+```TypeScript
+/**
+* @target dev.latvian.mods.kubejs.recipe.RecipeEventJS
+*/
+class RecipeEventJS {
+    /**
+     * Holds all the recipes collected from documents.
+     * @returns Document.RecipeHolder
+     */
+    getRecipes(): java.util.Map<java.lang.String, java.lang.Object>;
+}
+```
+Will change the return type of `getRecipes()` to `Document.RecipeHolder`.
