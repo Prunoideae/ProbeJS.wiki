@@ -19,3 +19,27 @@ The first argument will be the type and prefix of this snippet. This means it wi
 The third parameter is the description of this snippet. It is optional.
 
 The event will be fired right before every time ProbeJS starts the dumping process. `/probejs dump` now also executes a `/reload` silently, so it is safe to dump directly after some code changes are made.
+
+## Adding fully-customized snippets
+
+Of course, just simply dumping a list of items won't satisfy many of the use cases. ProbeJS also provides a way to generate fully-customized snippets, as the example below:
+
+```js
+ProbeJSEvents.generateDoc(event => {
+    event.customSnippet(
+        "itemstack",
+        ["@itemstack"],
+        [`"\${1}x \${2|${Item.list.map(stack => stack.id).join(",")}|}"`],
+        "Snippets for creating ItemStack, first stop is number and the second is item."
+    )
+})
+
+```
+
+The first parameter is the type, the second is the prefixes that will trigger the snippet, the third is now a list of strings representing the snippet body, and the fourth is still the description.
+
+By customizing the snippet yourself, you know get a way more powerful snippet:
+
+![4](https://user-images.githubusercontent.com/24620047/236838540-b1384dd8-efc6-43ae-a7b1-43c494f5a6aa.gif)
+
+For detailed specifications about user-defined snippets in VSCode, please refer to [the official document](https://code.visualstudio.com/docs/editor/userdefinedsnippets).
